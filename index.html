@@ -34,10 +34,20 @@
     .top-nav { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
       border: none; border-radius: 6px; padding: 8px 13px; font-size: 13px;
-      font-weight: 500; cursor: pointer; transition: background 0.15s ease;
+      font-weight: 500; cursor: pointer; transition: opacity 0.15s ease, transform 0.08s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    button:hover { opacity: 0.92; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .spinner {
+      width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%; display: inline-block;
+      animation: spin 0.65s linear infinite;
+    }
+    .btn-light .spinner { border-color: rgba(15,23,42,0.25); border-top-color: #0f172a; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -49,7 +59,8 @@
     .btn-nav.active { background: #fff; color: var(--primary-dark); font-weight: 700; }
     .container { max-width: 1160px; margin: 18px auto; padding: 0 14px 36px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 16px;
@@ -68,7 +79,7 @@
     th, td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; color: var(--muted); font-weight: 700; }
     .table-wrap { overflow-x: auto; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
     .b-waiting { background: #fef3c7; color: #92400e; }
     .b-chamber { background: #dbeafe; color: #1e40af; }
     .b-done { background: #dcfce7; color: #166534; }
@@ -77,19 +88,54 @@
     .b-proc { background: #e0e7ff; color: #3730a3; }
     .toast {
       position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
-      padding: 10px 16px; border-radius: 6px; font-size: 13px; z-index: 999; display: none;
+      padding: 10px 16px; border-radius: 6px; font-size: 13px; z-index: 1200; display: none;
     }
     .wa-box { background: #ecfdf5; border: 1px solid #86efac; border-radius: 8px; padding: 11px; margin-top: 12px; font-size: 13px; }
+    .chamber-active-box {
+      background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px;
+      padding: 13px; margin-top: 14px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px;
+    }
     .hidden { display: none !important; }
     .doc-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #f8fafc; }
     .serial-big { font-size: 26px; font-weight: 700; color: var(--accent); }
 
+    /* পেমেন্ট মডাল (Modal) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px; z-index: 1000; overflow-y: auto;
+    }
+    .modal-box {
+      background: #fff; border-radius: 12px; max-width: 650px; width: 100%;
+      padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); max-height: 92vh; overflow-y: auto;
+    }
+    .test-chip-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 6px; margin-top: 6px; max-height: 145px; overflow-y: auto;
+      border: 1px solid var(--border); padding: 8px; border-radius: 6px; background: #f8fafc;
+    }
+    .test-chip {
+      display: flex; align-items: center; gap: 6px; font-size: 12.5px;
+      background: #fff; padding: 5px 8px; border: 1px solid var(--border); border-radius: 5px; cursor: pointer;
+    }
+    .test-chip input { width: auto; margin: 0; }
+    .bill-summary-box {
+      background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 8px;
+      padding: 12px; margin-top: 12px;
+    }
+    .receipt-sheet {
+      border: 1.5px dashed #64748b; padding: 14px; border-radius: 8px;
+      background: #fff; margin-top: 12px;
+    }
+
     @media print {
-      header, #patientView, #loginBox, #staffTopBar, #secReception, #secAssistant, #secLab, #adminLogsCard, .no-print {
-        display: none !important;
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: fixed; left: 0; top: 0; width: 100%; padding: 16px; background: #fff;
       }
-      body { background: #fff; }
-      .card { border: none; box-shadow: none; padding: 0; }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -103,7 +149,7 @@
   <div class="top-nav">
     <button id="navPatient" class="btn-nav active" onclick="switchMode('patient')">সিরিয়াল ও রিপোর্ট</button>
     <button id="navStaff" class="btn-nav" onclick="switchMode('staff')">স্টাফ লগইন</button>
-    <button class="btn-nav" onclick="refreshAll(true)">রিফ্রেশ</button>
+    <button id="navRefresh" class="btn-nav" onclick="refreshAll(true, this)">রিফ্রেশ</button>
   </div>
 </header>
 
@@ -140,7 +186,7 @@
             <option value="Follow_Up">ফলো-আপ</option>
             <option value="Report_Show">রিপোর্ট দেখানো</option>
           </select>
-          <button type="submit" class="btn-primary" style="width:100%; margin-top:14px; padding:10px;">সিরিয়াল নিন</button>
+          <button type="submit" id="btnPatientBook" class="btn-primary" style="width:100%; margin-top:14px; padding:10px;">সিরিয়াল নিন</button>
         </form>
         <div id="bookingResult"></div>
       </div>
@@ -150,7 +196,7 @@
         <p class="hint">আপনার ১১ ডিজিটের মোবাইল নম্বর অথবা বুকিং/ইনভয়েস আইডি দিন।</p>
         <div style="display:flex; gap:8px;">
           <input type="text" id="trackInput" placeholder="017XXXXXXXX বা APT-XXXXXX">
-          <button class="btn-accent" onclick="handleTrack()">দেখুন</button>
+          <button id="btnTrack" class="btn-accent" onclick="handleTrack(this)">দেখুন</button>
         </div>
         <div id="trackResult" style="margin-top:12px;"></div>
       </div>
@@ -171,8 +217,8 @@
       <h3>স্টাফ লগইন</h3>
       <p class="hint">আপনার নির্ধারিত স্টাফ পিন দিন।</p>
       <label>পিন</label>
-      <input type="password" id="staffPin" placeholder="পিন নম্বর">
-      <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="handleLogin()">ঢুকুন</button>
+      <input type="password" id="staffPin" placeholder="পিন নম্বর" onkeydown="if(event.key==='Enter') handleLogin(document.getElementById('btnLogin'))">
+      <button id="btnLogin" class="btn-primary" style="width:100%; margin-top:12px;" onclick="handleLogin(this)">ঢুকুন</button>
     </div>
 
     <div id="staffWorkspace" class="hidden">
@@ -187,6 +233,7 @@
         </div>
       </div>
 
+      <!-- রিসেপশন সেকশন -->
       <div id="secReception" class="hidden">
         <div class="grid-2">
           <div class="card">
@@ -212,16 +259,16 @@
                 </div>
                 <div>
                   <label>ফি</label>
-                  <select id="rPayStatus"><option value="Paid">Paid</option><option value="Unpaid">Unpaid</option></select>
+                  <select id="rPayStatus"><option value="Unpaid">Unpaid (বের হওয়ার সময়)</option><option value="Paid">Paid (অগ্রিম জমা)</option></select>
                 </div>
               </div>
-              <button type="submit" class="btn-primary" style="width:100%; margin-top:12px;">সেভ করুন</button>
+              <button type="submit" id="btnRecBook" class="btn-primary" style="width:100%; margin-top:12px;">সেভ করুন</button>
             </form>
             <div id="rBookingResult"></div>
           </div>
 
           <div class="card">
-            <h3>নতুন টেস্ট বিল</h3>
+            <h3>আলাদা টেস্ট বিল (Walk-in Lab)</h3>
             <form onsubmit="handleCreateInvoice(event)">
               <label>রোগীর নাম</label>
               <input type="text" id="lPatientName" required>
@@ -235,27 +282,49 @@
                 <div><label>মোট টাকা</label><input type="number" id="lTotal" required></div>
                 <div><label>জমা টাকা</label><input type="number" id="lPaid" required></div>
               </div>
-              <button type="submit" class="btn-accent" style="width:100%; margin-top:12px;">বিল তৈরি করুন</button>
+              <button type="submit" id="btnCreateInv" class="btn-accent" style="width:100%; margin-top:12px;">বিল তৈরি করুন</button>
             </form>
           </div>
         </div>
 
+        <!-- রিসেপশন আজকের সিরিয়াল ও পেমেন্ট বাটন -->
         <div class="card">
-          <h3>আজকের সিরিয়াল লিস্ট</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <div>
+              <h3 style="margin:0;">আজকের সিরিয়াল ও পেমেন্ট ডেস্ক</h3>
+              <span class="hint" style="margin:0;">রোগী ডাক্তার দেখিয়ে এলে পাশে থাকা <b>বিল ও পেমেন্ট</b> বাটনে ক্লিক করে পেমেন্ট নিন (Payments শিটে সেভ হবে)।</span>
+            </div>
+            <button class="btn-primary" onclick="openPaymentModal(null)">➕ নতুন কাস্টম পেমেন্ট</button>
+          </div>
+          <div class="grid-4" id="receptionOverviewStats"></div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Serial</th><th>ID</th><th>রোগী</th><th>ফোন</th><th>ডাক্তার</th><th>Status</th><th>অ্যাকশন</th></tr>
+                <tr><th>Serial</th><th>রোগী ও ফোন</th><th>ডাক্তার</th><th>অবস্থা</th><th>ফি স্ট্যাটাস</th><th>পেমেন্ট ও অ্যাকশন</th></tr>
               </thead>
               <tbody id="receptionAptTable"></tbody>
             </table>
           </div>
         </div>
+
+        <!-- রিসেপশন আজকের পেমেন্ট লেজার (Payments শিট থেকে) -->
+        <div class="card">
+          <h3>আজকের সংগৃহীত পেমেন্ট তালিকা (Payments Sheet)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Payment ID</th><th>রোগী ও ফোন</th><th>ডাক্তার</th><th>বিবরণ</th><th>মোট বিল / জমা</th><th>মাধ্যম</th><th>রিসিপ্ট</th></tr>
+              </thead>
+              <tbody id="receptionPaymentsTable"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
+      <!-- চেম্বার অ্যাসিস্ট্যান্ট সেকশন -->
       <div id="secAssistant" class="hidden">
         <div class="card">
-          <h3>চেম্বার সিরিয়াল কন্ট্রোল</h3>
+          <h3>চেম্বার সিরিয়াল কন্ট্রোল (চেম্বারের বাইরে)</h3>
           <div class="grid-2" style="gap:12px; align-items:end;">
             <div>
               <label>ডাক্তার</label>
@@ -263,25 +332,31 @@
             </div>
             <div>
               <label>ডাক্তারের অবস্থা</label>
-              <select id="aDoctorStatus" onchange="handleDoctorStatusChange()">
+              <select id="aDoctorStatus" onchange="handleDoctorStatusChange(this)">
                 <option value="Active">Active (বসে আছেন)</option>
                 <option value="On_Break">On_Break (বিরতি)</option>
                 <option value="Off_Duty">Off_Duty (আজ নেই)</option>
               </select>
             </div>
           </div>
-          <div style="margin-top:14px;">
-            <button class="btn-success" style="padding:10px 18px;" onclick="handleCallNext()">পরের রোগী ডাকুন</button>
+
+          <div id="inChamberLiveBox"></div>
+
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btnCallNext" class="btn-accent" style="padding:10px 18px; font-weight:700;" onclick="handleCallNext(this)">
+              পরের রোগী ভেতরে ডাকুন (Call Next)
+            </button>
           </div>
           <div id="assistantAlertBox" style="margin-top:10px;"></div>
         </div>
 
         <div class="card">
-          <h3>এই ডাক্তারের আজকের রোগী</h3>
+          <h3>এই ডাক্তারের আজকের রোগী তালিকা</h3>
+          <p class="hint">রোগী ভেতরে ঢুকলে <b>ভেতরে পাঠান (In)</b> এবং ডাক্তার দেখা শেষে বের হলে <b>বের হয়েছেন (Complete)</b> চাপুন।</p>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Serial</th><th>রোগী</th><th>ধরন</th><th>Status</th><th>অ্যাকশন</th></tr>
+                <tr><th>Serial</th><th>রোগী</th><th>ধরন</th><th>অবস্থা</th><th>চেম্বার অ্যাকশন</th></tr>
               </thead>
               <tbody id="assistantAptTable"></tbody>
             </table>
@@ -289,6 +364,7 @@
         </div>
       </div>
 
+      <!-- ল্যাব সেকশন -->
       <div id="secLab" class="hidden">
         <div class="card">
           <h3>ল্যাব রিপোর্ট লিস্ট</h3>
@@ -313,11 +389,11 @@
               <span class="hint" id="reportRangeText">সময়কাল: আজ</span>
             </div>
             <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button id="repBtn_today" class="btn-light active-filter" onclick="loadBusinessReport('today')">আজকের</button>
-              <button id="repBtn_week" class="btn-light" onclick="loadBusinessReport('week')">গত ৭ দিন</button>
-              <button id="repBtn_month" class="btn-light" onclick="loadBusinessReport('month')">এই মাস</button>
-              <button id="repBtn_all" class="btn-light" onclick="loadBusinessReport('all')">সর্বমোট</button>
-              <button class="btn-accent" onclick="window.print()">প্রিন্ট / PDF</button>
+              <button id="repBtn_today" class="btn-light active-filter" onclick="loadBusinessReport('today', this)">আজকের</button>
+              <button id="repBtn_week" class="btn-light" onclick="loadBusinessReport('week', this)">গত ৭ দিন</button>
+              <button id="repBtn_month" class="btn-light" onclick="loadBusinessReport('month', this)">এই মাস</button>
+              <button id="repBtn_all" class="btn-light" onclick="loadBusinessReport('all', this)">সর্বমোট</button>
+              <button class="btn-accent" onclick="printSection('secAdmin')">প্রিন্ট / PDF</button>
             </div>
           </div>
 
@@ -358,25 +434,144 @@
   </div>
 </div>
 
+<!-- রিসেপশন পেমেন্ট মডাল (Payments শিটে সেভ হবে) -->
+<div id="paymentModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px;">
+      <h3 style="margin:0; color:var(--primary-dark);">💳 রোগীর বিল ও পেমেন্ট গ্রহণ</h3>
+      <button class="btn-light" style="padding:4px 10px;" onclick="closePaymentModal()">✕ বন্ধ করুন</button>
+    </div>
+
+    <div id="payFormSection">
+      <div class="grid-3" style="margin-top:6px;">
+        <div>
+          <label>পেশেন্ট / সিরিয়াল ID</label>
+          <input type="text" id="pmBookingId" placeholder="যেমন: APT-XXXXXX">
+        </div>
+        <div>
+          <label>রোগীর নাম *</label>
+          <input type="text" id="pmPatientName" placeholder="রোগীর পূর্ণ নাম" required>
+        </div>
+        <div>
+          <label>মোবাইল নম্বর *</label>
+          <input type="tel" id="pmPhone" placeholder="017XXXXXXXX" required>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div>
+          <label>রোগীর ইমেইল (ঐচ্ছিক—থাকলে দিন)</label>
+          <input type="email" id="pmEmail" placeholder="patient@email.com (না থাকলে খালি রাখুন)">
+        </div>
+        <div>
+          <label>ডাক্তারের নাম</label>
+          <input type="text" id="pmDoctorName" placeholder="ডাক্তারের নাম">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div>
+          <label>১. ডাক্তার ভিজিট ফি (৳)</label>
+          <input type="number" id="pmDoctorFee" min="0" value="0" oninput="recalcPaymentBill(false)">
+        </div>
+        <div>
+          <label>ডিসকাউন্ট / ছাড় (৳)</label>
+          <input type="number" id="pmDiscount" min="0" value="0" oninput="recalcPaymentBill(false)">
+        </div>
+      </div>
+
+      <label>২. ক্লিনিকের টেস্টসমূহ সিলেক্ট করুন (যদি টেস্ট করানো হয়)</label>
+      <div id="pmTestsChecklist" class="test-chip-grid"></div>
+      <div class="grid-2" style="gap:10px;">
+        <div>
+          <label>টেস্টের তালিকা</label>
+          <input type="text" id="pmTestsList" placeholder="যেমন: CBC, ECG">
+        </div>
+        <div>
+          <label>টেস্ট বাবদ টাকা (৳)</label>
+          <input type="number" id="pmTestsAmount" min="0" value="0" oninput="recalcPaymentBill(false)">
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div>
+          <label>৩. অন্যান্য খরচ (ড্রেসিং / ইনজেকশন / নেবুলাইজেশন ইত্যাদি)</label>
+          <input type="text" id="pmExtraDetails" placeholder="যেমন: ড্রেসিং ও ক্যানুলা">
+        </div>
+        <div>
+          <label>অন্যান্য খরচের টাকা (৳)</label>
+          <input type="number" id="pmExtraAmount" min="0" value="0" oninput="recalcPaymentBill(false)">
+        </div>
+      </div>
+
+      <div class="bill-summary-box">
+        <div style="display:flex; justify-content:space-between; font-size:15.5px; font-weight:700; color:var(--primary-dark);">
+          <span>সর্বমোট বিল (Total Bill):</span>
+          <span id="pmTotalBillText">৳0</span>
+        </div>
+        <div class="grid-2" style="gap:10px; margin-top:6px;">
+          <div>
+            <label style="margin-top:4px;">রোগী জমা দিয়েছেন (৳)</label>
+            <input type="number" id="pmPaidAmount" min="0" value="0" oninput="recalcPaymentBill(true)">
+          </div>
+          <div>
+            <label style="margin-top:4px;">পেমেন্টের মাধ্যম</label>
+            <select id="pmPaymentMethod">
+              <option value="Cash">Cash (নগদ টাকা)</option>
+              <option value="bKash">bKash (বিকাশ)</option>
+              <option value="Nagad">Nagad (নগদ)</option>
+              <option value="Rocket">Rocket (রকেট)</option>
+              <option value="Card">Card / Bank</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:8px; font-weight:700; font-size:13.5px;" id="pmDueText">বকেয়া: ৳0</div>
+      </div>
+
+      <button id="btnSubmitPayment" class="btn-success" style="width:100%; margin-top:14px; padding:11px; font-weight:700;" onclick="submitPatientPayment(this)">
+        ✓ পেমেন্ট সেভ করুন (Payments শিটে) ও মানি রিসিপ্ট দেখুন
+      </button>
+    </div>
+
+    <div id="payReceiptSection" class="hidden"></div>
+  </div>
+</div>
+
+<!-- প্রিন্ট এরিয়া -->
+<div id="printArea" class="hidden"></div>
 <div id="toast" class="toast"></div>
 
 <script>
-  // প্রতিটি নতুন ক্লায়েন্টের জন্য শুধু এই অংশটি পরিবর্তন করলেই হবে
   const CLINIC_CONFIG = {
     CLINIC_NAME: "Clinic & Diagnostic Desk",
     HOTLINE: "হটলাইন: 01700-000000",
     SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwNCGJlabOhi9Uwm0sIZvjzHO5OujlFHBqo53g9IEM4VhtPkcMg4QSV0myvlrkDf-DX/exec",
-    AUTO_REFRESH_MS: 20000 // ২০ সেকেন্ড
+    AUTO_REFRESH_MS: 20000
   };
 
-  // XSS সুরক্ষার জন্য Escape ফাংশন
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 
-  let APP_DATA = { today: '', doctors: [], todayAppointments: [], tests: [], reports: [], logs: [] };
+  let APP_DATA = { today: '', doctors: [], todayAppointments: [], tests: [], reports: [], payments: [], logs: [] };
   let CURRENT_USER = null;
   let AUTH_TOKEN = null;
+  let IS_SYNCING = false;
+
+  function setBtnLoading(btn, isLoading, loadingText = 'প্রসেসিং...') {
+    if (!btn) return;
+    if (isLoading) {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> ${esc(loadingText)}`;
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+        delete btn.dataset.origHtml;
+      }
+    }
+  }
 
   function initBranding() {
     document.title = CLINIC_CONFIG.CLINIC_NAME;
@@ -411,7 +606,7 @@
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
   }
 
   function switchMode(mode) {
@@ -429,18 +624,28 @@
     }
   }
 
-  async function refreshAll(manual = false) {
+  function renderAllViews() {
+    populateDoctorDropdowns();
+    renderLiveDoctorsBoard();
+    if (CURRENT_USER) {
+      renderReceptionTable();
+      renderReceptionPaymentsTable();
+      renderAssistantPanel();
+      renderLabTable();
+      renderAdminLogs();
+    }
+  }
+
+  async function refreshAll(manual = false, btn = null) {
+    if (IS_SYNCING && !manual) return;
+    IS_SYNCING = true;
+    if (btn) setBtnLoading(btn, true, 'রিফ্রেশ হচ্ছে...');
     try {
       if (CURRENT_USER && AUTH_TOKEN) {
         const data = await apiPost({ action: 'getStaffData' });
         if (data.success) {
           APP_DATA = data;
-          populateDoctorDropdowns();
-          renderLiveDoctorsBoard();
-          renderReceptionTable();
-          renderAssistantPanel();
-          renderLabTable();
-          renderAdminLogs();
+          renderAllViews();
         }
       } else {
         const pub = await apiGet({ action: 'getPublicData' });
@@ -454,6 +659,9 @@
       if (manual) showToast('আপডেট হয়েছে');
     } catch (err) {
       if (manual) showToast('লোড করতে সমস্যা হয়েছে');
+    } finally {
+      IS_SYNCING = false;
+      if (btn) setBtnLoading(btn, false);
     }
   }
 
@@ -471,11 +679,17 @@
 
   function statusBadge(st) {
     const map = {
-      'Waiting': 'b-waiting', 'In_Chamber': 'b-chamber', 'Completed': 'b-done',
-      'Hold': 'b-hold', 'Cancelled': 'b-hold', 'Ready': 'b-ready',
-      'Delivered': 'b-done', 'Processing': 'b-proc', 'Sample_Collected': 'b-waiting'
+      'Waiting': { cls: 'b-waiting', label: 'বাইরে অপেক্ষায় (Waiting)' },
+      'In_Chamber': { cls: 'b-chamber', label: 'ভেতরে আছেন (In Chamber)' },
+      'Completed': { cls: 'b-done', label: 'দেখা সম্পন্ন (Completed)' },
+      'Hold': { cls: 'b-hold', label: 'হোল্ড (Hold)' },
+      'Cancelled': { cls: 'b-hold', label: 'বাতিল (Cancelled)' },
+      'Ready': { cls: 'b-ready', label: 'Ready' },
+      'Delivered': { cls: 'b-done', label: 'Delivered' },
+      'Processing': { cls: 'b-proc', label: 'Processing' }
     };
-    return `<span class="badge ${map[st] || 'b-proc'}">${esc(st)}</span>`;
+    const item = map[st] || { cls: 'b-proc', label: st };
+    return `<span class="badge ${item.cls}">${esc(item.label)}</span>`;
   }
 
   function renderLiveDoctorsBoard() {
@@ -485,9 +699,9 @@
       return;
     }
     board.innerHTML = APP_DATA.doctors.map(d => {
-      const waitingCount = d.Waiting_Count !== undefined
-        ? d.Waiting_Count
-        : APP_DATA.todayAppointments.filter(a => String(a.Doctor_ID) === String(d.Doctor_ID) && a.Status === 'Waiting').length;
+      const waitingCount = APP_DATA.todayAppointments.length
+        ? APP_DATA.todayAppointments.filter(a => String(a.Doctor_ID) === String(d.Doctor_ID) && a.Status === 'Waiting').length
+        : (d.Waiting_Count || 0);
       return `
         <div class="doc-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -495,8 +709,8 @@
             ${statusBadge(d.Status)}
           </div>
           <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:10px;">
-            <div><div class="stat-lbl">চলছে</div><div class="serial-big">#${esc(d.Current_Serial || 0)}</div></div>
-            <div style="text-align:right;"><div class="stat-lbl">অপেক্ষায় আছেন</div><div style="font-size:17px; font-weight:700;">${esc(waitingCount)} জন</div></div>
+            <div><div class="stat-lbl">চেম্বারে চলছে</div><div class="serial-big">#${esc(d.Current_Serial || 0)}</div></div>
+            <div style="text-align:right;"><div class="stat-lbl">বাইরে অপেক্ষায়</div><div style="font-size:17px; font-weight:700;">${esc(waitingCount)} জন</div></div>
           </div>
         </div>
       `;
@@ -505,92 +719,107 @@
 
   async function handlePatientBooking(e) {
     e.preventDefault();
-    const payload = {
-      doctorId: document.getElementById('pDoctor').value,
-      patientName: document.getElementById('pName').value.trim(),
-      age: document.getElementById('pAge').value,
-      gender: document.getElementById('pGender').value,
-      phone: document.getElementById('pPhone').value.trim(),
-      visitType: document.getElementById('pVisitType').value
-    };
-
-    const res = await apiPost({ action: 'createAppointment', payload });
-    const box = document.getElementById('bookingResult');
-    if (!res.success) {
-      box.innerHTML = `<div class="wa-box" style="background:#fef2f2; border-color:#fca5a5;">${esc(res.message)}</div>`;
-      return;
+    const btn = document.getElementById('btnPatientBook');
+    setBtnLoading(btn, true, 'সিরিয়াল বুক হচ্ছে...');
+    try {
+      const payload = {
+        doctorId: document.getElementById('pDoctor').value,
+        patientName: document.getElementById('pName').value.trim(),
+        age: document.getElementById('pAge').value,
+        gender: document.getElementById('pGender').value,
+        phone: document.getElementById('pPhone').value.trim(),
+        visitType: document.getElementById('pVisitType').value
+      };
+      const res = await apiPost({ action: 'createAppointment', payload });
+      const box = document.getElementById('bookingResult');
+      if (!res.success) {
+        box.innerHTML = `<div class="wa-box" style="background:#fef2f2; border-color:#fca5a5;">${esc(res.message)}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="wa-box">
+          <strong>${esc(res.message)}</strong><br>
+          ID: <b>${esc(res.bookingId)}</b> | ডাক্তার: ${esc(res.doctorName)}<br>
+          <a href="${esc(res.waLink)}" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px; background:#16a34a; color:#fff; padding:6px 11px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:700;">
+            WhatsApp-এ নিন
+          </a>
+        </div>
+      `;
+      e.target.reset();
+      refreshAll(false);
+    } finally {
+      setBtnLoading(btn, false);
     }
-    box.innerHTML = `
-      <div class="wa-box">
-        <strong>${esc(res.message)}</strong><br>
-        ID: <b>${esc(res.bookingId)}</b> | ডাক্তার: ${esc(res.doctorName)}<br>
-        <a href="${esc(res.waLink)}" target="_blank" rel="noopener" style="display:inline-block; margin-top:8px; background:#16a34a; color:#fff; padding:6px 11px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:700;">
-          WhatsApp-এ নিন
-        </a>
-      </div>
-    `;
-    e.target.reset();
-    refreshAll(false);
   }
 
-  async function handleTrack() {
+  async function handleTrack(btn) {
     const q = document.getElementById('trackInput').value.trim();
     if (!q) return;
-    const res = await apiGet({ action: 'trackPatientStatus', query: q });
-    const out = document.getElementById('trackResult');
-    let html = '';
+    setBtnLoading(btn, true, 'খোঁজা হচ্ছে...');
+    try {
+      const res = await apiGet({ action: 'trackPatientStatus', query: q });
+      const out = document.getElementById('trackResult');
+      let html = '';
 
-    if (res.appointments && res.appointments.length) {
-      html += '<p style="font-weight:700; margin:6px 0;">সিরিয়াল তথ্য:</p>';
-      html += res.appointments.map(a => `
-        <div class="doc-card" style="margin-bottom:8px;">
-          <strong>${esc(a.Patient_Name)}</strong> (${esc(a.Booking_ID)}) — ${esc(a.Doctor_Name)} (${esc(a.Room_No)})<br>
-          সিরিয়াল: <b>#${esc(a.Serial_No)}</b> | চলছে: <b>#${esc(a.Current_Serial)}</b> | ${statusBadge(a.Status)}<br>
-          ${a.Status === 'Waiting' ? `<span style="color:var(--accent); font-weight:700;">সামনে আছেন ${esc(a.Patients_Ahead)} জন (আনুমানিক ${esc(a.Est_Wait_Minutes)} মিনিট)</span>` : ''}
-        </div>
-      `).join('');
+      if (res.appointments && res.appointments.length) {
+        html += '<p style="font-weight:700; margin:6px 0;">সিরিয়াল তথ্য:</p>';
+        html += res.appointments.map(a => `
+          <div class="doc-card" style="margin-bottom:8px;">
+            <strong>${esc(a.Patient_Name)}</strong> (${esc(a.Booking_ID)}) — ${esc(a.Doctor_Name)} (${esc(a.Room_No)})<br>
+            সিরিয়াল: <b>#${esc(a.Serial_No)}</b> | চলছে: <b>#${esc(a.Current_Serial)}</b> | ${statusBadge(a.Status)}<br>
+            ${a.Status === 'Waiting' ? `<span style="color:var(--accent); font-weight:700;">সামনে আছেন ${esc(a.Patients_Ahead)} জন (আনুমানিক ${esc(a.Est_Wait_Minutes)} মিনিট)</span>` : ''}
+          </div>
+        `).join('');
+      }
+
+      if (res.reports && res.reports.length) {
+        html += '<p style="font-weight:700; margin:6px 0;">ল্যাব রিপোর্ট:</p>';
+        html += res.reports.map(r => `
+          <div class="doc-card" style="margin-bottom:8px;">
+            <strong>${esc(r.Invoice_ID)}</strong> — ${esc(r.Patient_Name)}<br>
+            টেস্ট: ${esc(r.Tests_List)} | ${statusBadge(r.Report_Status)}<br>
+            বকেয়া: <b>${esc(r.Due_Amount)} টাকা</b>
+          </div>
+        `).join('');
+      }
+
+      if (!html) html = '<p class="hint">কোনো তথ্য পাওয়া যায়নি।</p>';
+      out.innerHTML = html;
+    } finally {
+      setBtnLoading(btn, false);
     }
-
-    if (res.reports && res.reports.length) {
-      html += '<p style="font-weight:700; margin:6px 0;">ল্যাব রিপোর্ট:</p>';
-      html += res.reports.map(r => `
-        <div class="doc-card" style="margin-bottom:8px;">
-          <strong>${esc(r.Invoice_ID)}</strong> — ${esc(r.Patient_Name)}<br>
-          টেস্ট: ${esc(r.Tests_List)} | ${statusBadge(r.Report_Status)}<br>
-          বকেয়া: <b>${esc(r.Due_Amount)} টাকা</b>
-          ${r.Report_PDF ? `<br><a href="${esc(r.Report_PDF)}" target="_blank" rel="noopener">রিপোর্ট PDF দেখুন</a>` : ''}
-        </div>
-      `).join('');
-    }
-
-    if (!html) html = '<p class="hint">কোনো তথ্য পাওয়া যায়নি।</p>';
-    out.innerHTML = html;
   }
 
-  async function handleLogin() {
+  async function handleLogin(btn) {
     const pin = document.getElementById('staffPin').value.trim();
-    const res = await apiPost({ action: 'loginWithPin', pin });
-    if (!res.success) {
-      showToast(res.message);
-      return;
+    if (!pin) return;
+    setBtnLoading(btn, true, 'যাচাই হচ্ছে...');
+    try {
+      const res = await apiPost({ action: 'loginWithPin', pin });
+      if (!res.success) {
+        showToast(res.message);
+        return;
+      }
+      CURRENT_USER = res.user;
+      AUTH_TOKEN = res.token;
+
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('staffWorkspace').classList.remove('hidden');
+      document.getElementById('staffUserInfo').textContent = `${CURRENT_USER.name} (${CURRENT_USER.role})`;
+
+      const isAdmin = CURRENT_USER.role === 'Admin';
+      document.getElementById('btnTabReception').classList.toggle('hidden', !isAdmin && CURRENT_USER.role !== 'Reception');
+      document.getElementById('btnTabAssistant').classList.toggle('hidden', !isAdmin && CURRENT_USER.role !== 'Doctor_Assistant');
+      document.getElementById('btnTabLab').classList.toggle('hidden', !isAdmin && CURRENT_USER.role !== 'Lab');
+      document.getElementById('btnTabAdmin').classList.toggle('hidden', !isAdmin);
+
+      const roleMap = { 'Reception': 'reception', 'Doctor_Assistant': 'assistant', 'Lab': 'lab', 'Admin': 'admin' };
+      showRoleSection(roleMap[CURRENT_USER.role] || 'reception');
+      await refreshAll(false);
+      if (isAdmin) loadBusinessReport('today');
+    } finally {
+      setBtnLoading(btn, false);
     }
-    CURRENT_USER = res.user;
-    AUTH_TOKEN = res.token;
-
-    document.getElementById('loginBox').classList.add('hidden');
-    document.getElementById('staffWorkspace').classList.remove('hidden');
-    document.getElementById('staffUserInfo').textContent = `${CURRENT_USER.name} (${CURRENT_USER.role})`;
-
-    const isAdmin = CURRENT_USER.role === 'Admin';
-    document.getElementById('btnTabReception').classList.toggle('hidden', !isAdmin && CURRENT_USER.role !== 'Reception');
-    document.getElementById('btnTabAssistant').classList.toggle('hidden', !isAdmin && CURRENT_USER.role !== 'Doctor_Assistant');
-    document.getElementById('btnTabLab').classList.toggle('hidden', !isAdmin && CURRENT_USER.role !== 'Lab');
-    document.getElementById('btnTabAdmin').classList.toggle('hidden', !isAdmin);
-
-    const roleMap = { 'Reception': 'reception', 'Doctor_Assistant': 'assistant', 'Lab': 'lab', 'Admin': 'admin' };
-    showRoleSection(roleMap[CURRENT_USER.role] || 'reception');
-    await refreshAll(false);
-    if (isAdmin) loadBusinessReport('today');
   }
 
   function handleLogout() {
@@ -610,53 +839,354 @@
 
   async function handleReceptionBooking(e) {
     e.preventDefault();
-    const payload = {
-      doctorId: document.getElementById('rDoctor').value,
-      patientName: document.getElementById('rName').value.trim(),
-      age: document.getElementById('rAge').value,
-      gender: document.getElementById('rGender').value,
-      phone: document.getElementById('rPhone').value.trim(),
-      visitType: document.getElementById('rVisitType').value,
-      paymentStatus: document.getElementById('rPayStatus').value
-    };
-    const res = await apiPost({ action: 'createAppointment', payload });
-    showToast(res.message);
-    if (res.success) {
-      document.getElementById('rBookingResult').innerHTML = `
-        <div class="wa-box"><strong>${esc(res.message)}</strong> (${esc(res.bookingId)})<br><a href="${esc(res.waLink)}" target="_blank" rel="noopener">WhatsApp লিংক</a></div>
-      `;
-      e.target.reset();
-      refreshAll(false);
+    const btn = document.getElementById('btnRecBook');
+    setBtnLoading(btn, true, 'সেভ হচ্ছে...');
+    try {
+      const payload = {
+        doctorId: document.getElementById('rDoctor').value,
+        patientName: document.getElementById('rName').value.trim(),
+        age: document.getElementById('rAge').value,
+        gender: document.getElementById('rGender').value,
+        phone: document.getElementById('rPhone').value.trim(),
+        visitType: document.getElementById('rVisitType').value,
+        paymentStatus: document.getElementById('rPayStatus').value
+      };
+      const res = await apiPost({ action: 'createAppointment', payload });
+      showToast(res.message);
+      if (res.success) {
+        document.getElementById('rBookingResult').innerHTML = `
+          <div class="wa-box"><strong>${esc(res.message)}</strong> (${esc(res.bookingId)})<br><a href="${esc(res.waLink)}" target="_blank" rel="noopener">WhatsApp লিংক</a></div>
+        `;
+        e.target.reset();
+        refreshAll(false);
+      }
+    } finally {
+      setBtnLoading(btn, false);
     }
   }
 
+  // রিসেপশন টেবিল (প্রতিটি রোগীর পাশে "বিল ও পেমেন্ট" বাটন)
   function renderReceptionTable() {
+    const apts = APP_DATA.todayAppointments;
+    const waitingCount = apts.filter(a => a.Status === 'Waiting').length;
+    const inChamberCount = apts.filter(a => a.Status === 'In_Chamber').length;
+    const completedCount = apts.filter(a => a.Status === 'Completed').length;
+
+    document.getElementById('receptionOverviewStats').innerHTML = `
+      <div class="stat-box"><div class="stat-lbl">মোট সিরিয়াল</div><div class="stat-val">${apts.length} জন</div></div>
+      <div class="stat-box"><div class="stat-lbl">বাইরে অপেক্ষমাণ</div><div class="stat-val" style="color:var(--warn);">${waitingCount} জন</div></div>
+      <div class="stat-box"><div class="stat-lbl">চেম্বারের ভেতরে</div><div class="stat-val" style="color:var(--accent);">${inChamberCount} জন</div></div>
+      <div class="stat-box"><div class="stat-lbl">দেখা সম্পন্ন</div><div class="stat-val" style="color:var(--success);">${completedCount} জন</div></div>
+    `;
+
     const tbody = document.getElementById('receptionAptTable');
     const docMap = {};
     APP_DATA.doctors.forEach(d => docMap[d.Doctor_ID] = d.Name);
 
-    tbody.innerHTML = APP_DATA.todayAppointments.map(a => `
+    tbody.innerHTML = apts.map(a => `
       <tr>
         <td><b>#${esc(a.Serial_No)}</b></td>
-        <td>${esc(a.Booking_ID)}</td>
-        <td>${esc(a.Patient_Name)} (${esc(a.Visit_Type)})</td>
-        <td>${esc(a.Phone)}</td>
+        <td><strong>${esc(a.Patient_Name)}</strong><br><span class="hint">${esc(a.Phone)} (${esc(a.Booking_ID)})</span></td>
         <td>${esc(docMap[a.Doctor_ID] || a.Doctor_ID)}</td>
         <td>${statusBadge(a.Status)}</td>
-        <td style="display:flex; gap:4px; flex-wrap:wrap;">
-          <button class="btn-accent" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','In_Chamber')">In</button>
-          <button class="btn-success" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Completed')">Done</button>
-          <button class="btn-warn" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Hold')">Hold</button>
-          <button class="btn-danger" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Cancelled')">Cancel</button>
+        <td>
+          ${a.Payment_Status === 'Paid'
+            ? '<span class="badge b-done">Paid</span>'
+            : `<span class="badge b-hold">${esc(a.Payment_Status || 'Unpaid')}</span>`}
+        </td>
+        <td style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="btn-success" style="padding:5px 10px; font-size:11.5px; font-weight:700;" onclick="openPaymentModal('${esc(a.Booking_ID)}')">
+            💳 বিল ও পেমেন্ট
+          </button>
+          ${a.Status === 'Hold' ? `<button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Waiting',this)">Re-queue</button>` : ''}
+          ${a.Status === 'Waiting' ? `<button class="btn-warn" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Hold',this)">Hold</button>` : ''}
+          ${a.Status !== 'Completed' && a.Status !== 'Cancelled' ? `<button class="btn-danger" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Cancelled',this)">Cancel</button>` : ''}
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="7">আজকের কোনো সিরিয়াল নেই।</td></tr>';
+    `).join('') || '<tr><td colspan="6">আজকের কোনো সিরিয়াল নেই।</td></tr>';
   }
 
-  async function changeAptStatus(bookingId, status) {
-    const res = await apiPost({ action: 'updateAppointmentStatus', bookingId, status });
-    showToast(res.message);
-    refreshAll(false);
+  // আজকের সংগৃহীত পেমেন্ট তালিকা (Payments শিট থেকে)
+  function renderReceptionPaymentsTable() {
+    const tbody = document.getElementById('receptionPaymentsTable');
+    if (!tbody) return;
+    const list = APP_DATA.payments || [];
+    tbody.innerHTML = list.map((p, idx) => `
+      <tr>
+        <td><b>${esc(p.Payment_ID)}</b></td>
+        <td><strong>${esc(p.Patient_Name)}</strong><br><span class="hint">${esc(p.Phone)} ${p.Email ? '• ' + esc(p.Email) : ''}</span></td>
+        <td>${esc(p.Doctor_Name || '-')}</td>
+        <td style="font-size:12px;">
+          ${Number(p.Doctor_Fee) > 0 ? `ডাক্তার ফি: ৳${esc(p.Doctor_Fee)}<br>` : ''}
+          ${p.Tests_List ? `টেস্ট: ${esc(p.Tests_List)} (৳${esc(p.Tests_Amount)})<br>` : ''}
+          ${Number(p.Extra_Amount) > 0 ? `${esc(p.Extra_Details || 'অন্যান্য')}: ৳${esc(p.Extra_Amount)}` : ''}
+        </td>
+        <td>
+          মোট: <b>৳${esc(p.Total_Bill)}</b> | জমা: <span style="color:var(--success); font-weight:700;">৳${esc(p.Paid_Amount)}</span>
+          ${Number(p.Due_Amount) > 0 ? `<br><span style="color:var(--danger); font-weight:700;">বকেয়া: ৳${esc(p.Due_Amount)}</span>` : ''}
+        </td>
+        <td><span class="badge b-proc">${esc(p.Payment_Method)}</span></td>
+        <td><button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="reprintPaymentReceipt(${idx})">🖨️ রিসিপ্ট</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="7">আজ এখনো কোনো পেমেন্ট এন্ট্রি হয়নি।</td></tr>';
+  }
+
+  // পেমেন্ট মডাল ওপেন করা (রোগীর সিরিয়াল থেকে অথবা কাস্টম)
+  function openPaymentModal(bookingId) {
+    const apt = bookingId ? APP_DATA.todayAppointments.find(a => String(a.Booking_ID) === String(bookingId)) : null;
+
+    if (apt) {
+      const doc = APP_DATA.doctors.find(d => String(d.Doctor_ID) === String(apt.Doctor_ID));
+      const docName = doc ? doc.Name : apt.Doctor_ID;
+      const defaultDocFee = (apt.Payment_Status === 'Paid' || apt.Visit_Type === 'Report_Show') ? 0 : Number(doc ? doc.Fee : 0);
+
+      document.getElementById('pmBookingId').value = apt.Booking_ID;
+      document.getElementById('pmPatientName').value = apt.Patient_Name;
+      document.getElementById('pmPhone').value = apt.Phone;
+      document.getElementById('pmEmail').value = '';
+      document.getElementById('pmDoctorName').value = docName;
+      document.getElementById('pmDoctorFee').value = defaultDocFee;
+    } else {
+      document.getElementById('pmBookingId').value = '';
+      document.getElementById('pmPatientName').value = '';
+      document.getElementById('pmPhone').value = '';
+      document.getElementById('pmEmail').value = '';
+      document.getElementById('pmDoctorName').value = '';
+      document.getElementById('pmDoctorFee').value = 0;
+    }
+
+    document.getElementById('pmDiscount').value = 0;
+    document.getElementById('pmTestsList').value = '';
+    document.getElementById('pmTestsAmount').value = 0;
+    document.getElementById('pmExtraDetails').value = '';
+    document.getElementById('pmExtraAmount').value = 0;
+    document.getElementById('pmPaymentMethod').value = 'Cash';
+
+    // ক্লিনিকের টেস্টসমূহ চেকবক্স আকারে দেখানো
+    const testsBox = document.getElementById('pmTestsChecklist');
+    if (APP_DATA.tests && APP_DATA.tests.length) {
+      testsBox.innerHTML = APP_DATA.tests.map(t => `
+        <label class="test-chip">
+          <input type="checkbox" data-name="${esc(t.Test_Name)}" data-price="${Number(t.Price || 0)}" onchange="onTestCheckboxChange()">
+          <span>${esc(t.Test_Name)} (<b>৳${esc(t.Price)}</b>)</span>
+        </label>
+      `).join('');
+    } else {
+      testsBox.innerHTML = '<span class="hint">কোনো প্রিসেট টেস্ট নেই—নিচে লিখে দিন।</span>';
+    }
+
+    document.getElementById('payFormSection').classList.remove('hidden');
+    document.getElementById('payReceiptSection').classList.add('hidden');
+    document.getElementById('paymentModal').classList.remove('hidden');
+
+    recalcPaymentBill(false);
+  }
+
+  function closePaymentModal() {
+    document.getElementById('paymentModal').classList.add('hidden');
+  }
+
+  function onTestCheckboxChange() {
+    const checks = document.querySelectorAll('#pmTestsChecklist input[type="checkbox"]:checked');
+    const names = [];
+    let sum = 0;
+    checks.forEach(ch => {
+      names.push(ch.dataset.name);
+      sum += Number(ch.dataset.price || 0);
+    });
+    document.getElementById('pmTestsList').value = names.join(', ');
+    document.getElementById('pmTestsAmount').value = sum;
+    recalcPaymentBill(false);
+  }
+
+  function recalcPaymentBill(userEditedPaid = false) {
+    const docFee = Number(document.getElementById('pmDoctorFee').value || 0);
+    const testsAmt = Number(document.getElementById('pmTestsAmount').value || 0);
+    const extraAmt = Number(document.getElementById('pmExtraAmount').value || 0);
+    const discount = Number(document.getElementById('pmDiscount').value || 0);
+
+    const totalBill = Math.max(0, (docFee + testsAmt + extraAmt) - discount);
+    document.getElementById('pmTotalBillText').textContent = `৳${totalBill}`;
+
+    const paidInput = document.getElementById('pmPaidAmount');
+    if (!userEditedPaid) {
+      paidInput.value = totalBill;
+    }
+    const paid = Number(paidInput.value || 0);
+    const due = Math.max(0, totalBill - paid);
+
+    const dueEl = document.getElementById('pmDueText');
+    dueEl.textContent = due > 0 ? `বকেয়া (Due): ৳${due}` : 'বকেয়া: ৳0 (সম্পূর্ণ পরিশোধিত)';
+    dueEl.style.color = due > 0 ? 'var(--danger)' : 'var(--success)';
+  }
+
+  function buildReceiptHtml(r) {
+    return `
+      <div id="moneyReceiptContent" class="receipt-sheet">
+        <div style="text-align:center; border-bottom:1px solid #cbd5e1; padding-bottom:8px; margin-bottom:10px;">
+          <strong style="font-size:16px;">${esc(CLINIC_CONFIG.CLINIC_NAME)}</strong><br>
+          <span style="font-size:12px; color:#475569;">${esc(CLINIC_CONFIG.HOTLINE)} | মানি রিসিপ্ট (Money Receipt)</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:8px;">
+          <div>
+            <b>রোগী:</b> ${esc(r.patientName)} ${r.bookingId ? '(' + esc(r.bookingId) + ')' : ''}<br>
+            <b>ফোন:</b> ${esc(r.phone)}<br>
+            ${r.email ? `<b>ইমেইল:</b> ${esc(r.email)}<br>` : ''}
+            ${r.doctorName ? `<b>ডাক্তার:</b> ${esc(r.doctorName)}` : ''}
+          </div>
+          <div style="text-align:right;">
+            <b>Payment ID:</b> ${esc(r.paymentId)}<br>
+            <b>তারিখ:</b> ${esc(r.date)}<br>
+            <b>মাধ্যম:</b> <span class="badge b-done">${esc(r.paymentMethod)}</span>
+          </div>
+        </div>
+        <table style="width:100%; font-size:12.5px; border-collapse:collapse;">
+          <thead>
+            <tr><th style="text-align:left;">খাতের বিবরণ</th><th style="text-align:right;">টাকা (৳)</th></tr>
+          </thead>
+          <tbody>
+            ${Number(r.doctorFee) > 0 ? `<tr><td>ডাক্তার কনসালটেশন ফি</td><td style="text-align:right;">৳${esc(r.doctorFee)}</td></tr>` : ''}
+            ${Number(r.testsAmount) > 0 ? `<tr><td>ডায়াগনস্টিক টেস্ট (${esc(r.testsList)})</td><td style="text-align:right;">৳${esc(r.testsAmount)}</td></tr>` : ''}
+            ${Number(r.extraAmount) > 0 ? `<tr><td>অন্যান্য খরচ (${esc(r.extraDetails || 'সেবা চার্জ')})</td><td style="text-align:right;">৳${esc(r.extraAmount)}</td></tr>` : ''}
+            ${Number(r.discount) > 0 ? `<tr><td>ডিসকাউন্ট / ছাড়</td><td style="text-align:right;">- ৳${esc(r.discount)}</td></tr>` : ''}
+            <tr style="font-weight:700; border-top:1.5px solid #94a3b8;">
+              <td>সর্বমোট বিল</td><td style="text-align:right;">৳${esc(r.totalBill)}</td>
+            </tr>
+            <tr>
+              <td>পরিশোধিত (${esc(r.paymentMethod)})</td><td style="text-align:right; color:#166534; font-weight:700;">৳${esc(r.paidAmount)}</td>
+            </tr>
+            <tr>
+              <td>বকেয়া (Due)</td><td style="text-align:right; color:${Number(r.dueAmount) > 0 ? '#dc2626' : '#166534'}; font-weight:700;">৳${esc(r.dueAmount)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="no-print" style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn-accent" style="flex:1; font-weight:700;" onclick="printReceipt()">🖨️ রিসিপ্ট প্রিন্ট / PDF সেভ করুন</button>
+        <button class="btn-light" onclick="closePaymentModal()">সম্পন্ন</button>
+      </div>
+    `;
+  }
+
+  async function submitPatientPayment(btn) {
+    const patientName = document.getElementById('pmPatientName').value.trim();
+    const phone = document.getElementById('pmPhone').value.trim();
+    if (!patientName || !phone) {
+      showToast('রোগীর নাম ও মোবাইল নম্বর দিন');
+      return;
+    }
+
+    setBtnLoading(btn, true, 'Payments শিটে সেভ হচ্ছে...');
+    const payload = {
+      bookingId: document.getElementById('pmBookingId').value.trim(),
+      patientName,
+      phone,
+      email: document.getElementById('pmEmail').value.trim(),
+      doctorName: document.getElementById('pmDoctorName').value.trim(),
+      doctorFee: Number(document.getElementById('pmDoctorFee').value || 0),
+      testsList: document.getElementById('pmTestsList').value.trim(),
+      testsAmount: Number(document.getElementById('pmTestsAmount').value || 0),
+      extraDetails: document.getElementById('pmExtraDetails').value.trim(),
+      extraAmount: Number(document.getElementById('pmExtraAmount').value || 0),
+      discount: Number(document.getElementById('pmDiscount').value || 0),
+      paidAmount: Number(document.getElementById('pmPaidAmount').value || 0),
+      paymentMethod: document.getElementById('pmPaymentMethod').value
+    };
+
+    try {
+      const res = await apiPost({ action: 'recordPatientPayment', payload });
+      if (!res.success) {
+        showToast(res.message || 'সেভ করতে সমস্যা হয়েছে');
+        return;
+      }
+      showToast(res.message);
+
+      document.getElementById('payFormSection').classList.add('hidden');
+      const recSec = document.getElementById('payReceiptSection');
+      recSec.innerHTML = buildReceiptHtml(res.receipt);
+      recSec.classList.remove('hidden');
+
+      refreshAll(false);
+    } finally {
+      setBtnLoading(btn, false);
+    }
+  }
+
+  function reprintPaymentReceipt(idx) {
+    const p = APP_DATA.payments[idx];
+    if (!p) return;
+    const r = {
+      paymentId: p.Payment_ID,
+      date: p.Timestamp || p.Date,
+      bookingId: p['Booking_ID (Patient/Serial ID)'] || p.Booking_ID || '',
+      patientName: p.Patient_Name,
+      phone: p.Phone,
+      email: p.Email,
+      doctorName: p.Doctor_Name,
+      doctorFee: p.Doctor_Fee,
+      testsList: p.Tests_List,
+      testsAmount: p.Tests_Amount,
+      extraDetails: p.Extra_Details,
+      extraAmount: p.Extra_Amount,
+      discount: p.Discount,
+      totalBill: p.Total_Bill,
+      paidAmount: p.Paid_Amount,
+      dueAmount: p.Due_Amount,
+      paymentMethod: p.Payment_Method
+    };
+    document.getElementById('payFormSection').classList.add('hidden');
+    const recSec = document.getElementById('payReceiptSection');
+    recSec.innerHTML = buildReceiptHtml(r);
+    recSec.classList.remove('hidden');
+    document.getElementById('paymentModal').classList.remove('hidden');
+  }
+
+  function printReceipt() {
+    const content = document.getElementById('moneyReceiptContent').innerHTML;
+    const pa = document.getElementById('printArea');
+    pa.innerHTML = content;
+    pa.classList.remove('hidden');
+    window.print();
+    pa.classList.add('hidden');
+  }
+
+  function printSection(secId) {
+    const content = document.getElementById(secId).innerHTML;
+    const pa = document.getElementById('printArea');
+    pa.innerHTML = content;
+    pa.classList.remove('hidden');
+    window.print();
+    pa.classList.add('hidden');
+  }
+
+  async function changeAptStatus(bookingId, status, btn = null) {
+    setBtnLoading(btn, true, 'প্রসেসিং...');
+    const apt = APP_DATA.todayAppointments.find(a => String(a.Booking_ID) === String(bookingId));
+    const prevStatus = apt ? apt.Status : null;
+    const doc = apt ? APP_DATA.doctors.find(d => String(d.Doctor_ID) === String(apt.Doctor_ID)) : null;
+    const prevDocSerial = doc ? doc.Current_Serial : null;
+
+    if (apt) {
+      apt.Status = status;
+      if (status === 'In_Chamber' && doc) doc.Current_Serial = apt.Serial_No;
+      renderAllViews();
+    }
+
+    try {
+      const res = await apiPost({ action: 'updateAppointmentStatus', bookingId, status });
+      if (!res.success) {
+        if (apt && prevStatus) apt.Status = prevStatus;
+        if (doc && prevDocSerial !== null) doc.Current_Serial = prevDocSerial;
+        renderAllViews();
+      }
+      showToast(res.message);
+      refreshAll(false);
+    } catch (err) {
+      if (apt && prevStatus) apt.Status = prevStatus;
+      if (doc && prevDocSerial !== null) doc.Current_Serial = prevDocSerial;
+      renderAllViews();
+      showToast('সংযোগ ত্রুটি হয়েছে');
+    }
   }
 
   function renderAssistantPanel() {
@@ -668,51 +1198,108 @@
       .filter(a => String(a.Doctor_ID) === String(docId))
       .sort((a, b) => Number(a.Serial_No) - Number(b.Serial_No));
 
+    const currentIn = list.find(a => a.Status === 'In_Chamber');
+    const inBox = document.getElementById('inChamberLiveBox');
+    if (currentIn) {
+      inBox.innerHTML = `
+        <div class="chamber-active-box">
+          <div>
+            <span class="badge b-chamber">এখন চেম্বারের ভেতরে আছেন</span>
+            <div style="font-size:16px; font-weight:700; margin-top:4px;">
+              সিরিয়াল #${esc(currentIn.Serial_No)} — ${esc(currentIn.Patient_Name)} (${esc(currentIn.Visit_Type)})
+            </div>
+          </div>
+          <button class="btn-success" style="padding:9px 16px; font-weight:700;" onclick="changeAptStatus('${esc(currentIn.Booking_ID)}','Completed',this)">
+            ✓ বের হয়েছেন (Complete)
+          </button>
+        </div>
+      `;
+    } else {
+      inBox.innerHTML = `<div class="hint" style="margin-top:12px;">বর্তমানে চেম্বারের ভেতরে কোনো রোগী নেই।</div>`;
+    }
+
     document.getElementById('assistantAptTable').innerHTML = list.map(a => `
       <tr>
         <td><b>#${esc(a.Serial_No)}</b></td>
         <td>${esc(a.Patient_Name)}</td>
         <td>${esc(a.Visit_Type)}</td>
         <td>${statusBadge(a.Status)}</td>
-        <td style="display:flex; gap:4px;">
-          <button class="btn-warn" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Hold')">Hold</button>
-          <button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Waiting')">Re-queue</button>
-          <button class="btn-success" style="padding:4px 8px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Completed')">Done</button>
+        <td style="display:flex; gap:5px; flex-wrap:wrap;">
+          ${a.Status === 'Waiting' || a.Status === 'Hold' ? `<button class="btn-accent" style="padding:5px 9px; font-size:11.5px; font-weight:700;" onclick="changeAptStatus('${esc(a.Booking_ID)}','In_Chamber',this)">ভেতরে পাঠান (In)</button>` : ''}
+          ${a.Status === 'In_Chamber' ? `<button class="btn-success" style="padding:5px 9px; font-size:11.5px; font-weight:700;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Completed',this)">বের হয়েছেন (Complete)</button>` : ''}
+          ${a.Status === 'Waiting' ? `<button class="btn-warn" style="padding:5px 9px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Hold',this)">Hold</button>` : ''}
+          ${a.Status === 'Hold' ? `<button class="btn-light" style="padding:5px 9px; font-size:11px;" onclick="changeAptStatus('${esc(a.Booking_ID)}','Waiting',this)">Waiting</button>` : ''}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="5">এই ডাক্তারের আজ কোনো সিরিয়াল নেই।</td></tr>';
   }
 
-  async function handleCallNext() {
+  async function handleCallNext(btn) {
     const docId = document.getElementById('aDoctorSelect').value;
-    const res = await apiPost({ action: 'callNextPatient', doctorId: docId });
-    document.getElementById('assistantAlertBox').innerHTML = `<div class="wa-box"><strong>${esc(res.message)}</strong></div>`;
-    showToast(res.message);
-    refreshAll(false);
+    setBtnLoading(btn, true, 'পরের রোগী ডাকা হচ্ছে...');
+
+    const list = APP_DATA.todayAppointments
+      .filter(a => String(a.Doctor_ID) === String(docId))
+      .sort((a, b) => Number(a.Serial_No) - Number(b.Serial_No));
+    const prevIn = list.find(a => a.Status === 'In_Chamber');
+    const nextWait = list.find(a => a.Status === 'Waiting');
+    const doc = APP_DATA.doctors.find(d => String(d.Doctor_ID) === String(docId));
+
+    if (prevIn) prevIn.Status = 'Completed';
+    if (nextWait) {
+      nextWait.Status = 'In_Chamber';
+      if (doc) doc.Current_Serial = nextWait.Serial_No;
+    }
+    renderAllViews();
+
+    try {
+      const res = await apiPost({ action: 'callNextPatient', doctorId: docId });
+      document.getElementById('assistantAlertBox').innerHTML = `<div class="wa-box"><strong>${esc(res.message)}</strong></div>`;
+      showToast(res.message);
+      refreshAll(false);
+    } finally {
+      setBtnLoading(btn, false);
+    }
   }
 
-  async function handleDoctorStatusChange() {
+  async function handleDoctorStatusChange(sel) {
     const docId = document.getElementById('aDoctorSelect').value;
-    const status = document.getElementById('aDoctorStatus').value;
-    const res = await apiPost({ action: 'updateDoctorStatus', doctorId: docId, status });
-    showToast(res.message);
-    refreshAll(false);
+    const status = sel.value;
+    const doc = APP_DATA.doctors.find(d => String(d.Doctor_ID) === String(docId));
+    if (doc) {
+      doc.Status = status;
+      renderAllViews();
+    }
+    sel.disabled = true;
+    try {
+      const res = await apiPost({ action: 'updateDoctorStatus', doctorId: docId, status });
+      showToast(res.message);
+      refreshAll(false);
+    } finally {
+      sel.disabled = false;
+    }
   }
 
   async function handleCreateInvoice(e) {
     e.preventDefault();
-    const payload = {
-      patientName: document.getElementById('lPatientName').value.trim(),
-      phone: document.getElementById('lPhone').value.trim(),
-      doctorRef: document.getElementById('lDocRef').value.trim(),
-      testsList: document.getElementById('lTestsList').value.trim(),
-      totalAmount: document.getElementById('lTotal').value,
-      paidAmount: document.getElementById('lPaid').value
-    };
-    const res = await apiPost({ action: 'createLabInvoice', payload });
-    showToast(res.message);
-    e.target.reset();
-    refreshAll(false);
+    const btn = document.getElementById('btnCreateInv');
+    setBtnLoading(btn, true, 'বিল তৈরি হচ্ছে...');
+    try {
+      const payload = {
+        patientName: document.getElementById('lPatientName').value.trim(),
+        phone: document.getElementById('lPhone').value.trim(),
+        doctorRef: document.getElementById('lDocRef').value.trim(),
+        testsList: document.getElementById('lTestsList').value.trim(),
+        totalAmount: document.getElementById('lTotal').value,
+        paidAmount: document.getElementById('lPaid').value
+      };
+      const res = await apiPost({ action: 'createLabInvoice', payload });
+      showToast(res.message);
+      e.target.reset();
+      refreshAll(false);
+    } finally {
+      setBtnLoading(btn, false);
+    }
   }
 
   function renderLabTable() {
@@ -725,73 +1312,93 @@
         <td>৳${esc(r.Total_Amount)} / <span style="color:${Number(r.Due_Amount)>0?'var(--danger)':'var(--success)'}; font-weight:700;">বকেয়া: ৳${esc(r.Due_Amount)}</span></td>
         <td>${statusBadge(r.Report_Status)}</td>
         <td style="display:flex; gap:4px; flex-wrap:wrap;">
-          <button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Processing',false)">Processing</button>
-          <button class="btn-success" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Ready',false)">Ready</button>
-          ${Number(r.Due_Amount) > 0 ? `<button class="btn-warn" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Ready',true)">Paid &amp; Ready</button>` : ''}
-          <button class="btn-accent" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Delivered',false)">Delivered</button>
+          <button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Processing',false,this)">Processing</button>
+          <button class="btn-success" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Ready',false,this)">Ready</button>
+          ${Number(r.Due_Amount) > 0 ? `<button class="btn-warn" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Ready',true,this)">Paid &amp; Ready</button>` : ''}
+          <button class="btn-accent" style="padding:4px 8px; font-size:11px;" onclick="setReportStatus('${esc(r.Invoice_ID)}','Delivered',false,this)">Delivered</button>
         </td>
       </tr>
     `).join('') || '<tr><td colspan="6">কোনো ল্যাব রিপোর্ট নেই।</td></tr>';
   }
 
-  async function setReportStatus(invoiceId, status, markPaid) {
-    const res = await apiPost({ action: 'updateLabReportStatus', invoiceId, status, markPaid });
-    showToast(res.message);
-    if (res.waLink) {
-      document.getElementById('labWaBox').innerHTML = `
-        <div class="wa-box">
-          <strong>রিপোর্ট রেডি (${esc(invoiceId)}):</strong><br>
-          <p style="margin:6px 0;">${esc(res.messageBody)}</p>
-          <a href="${esc(res.waLink)}" target="_blank" rel="noopener" style="display:inline-block; background:#16a34a; color:#fff; padding:6px 11px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:700;">
-            WhatsApp-এ পাঠান
-          </a>
-        </div>
-      `;
+  async function setReportStatus(invoiceId, status, markPaid, btn = null) {
+    setBtnLoading(btn, true, 'প্রসেসিং...');
+    const rep = APP_DATA.reports.find(r => String(r.Invoice_ID) === String(invoiceId));
+    if (rep) {
+      rep.Report_Status = status;
+      if (markPaid) {
+        rep.Paid_Amount = rep.Total_Amount;
+        rep.Due_Amount = 0;
+      }
+      renderLabTable();
     }
-    refreshAll(false);
+
+    try {
+      const res = await apiPost({ action: 'updateLabReportStatus', invoiceId, status, markPaid });
+      showToast(res.message);
+      if (res.waLink) {
+        document.getElementById('labWaBox').innerHTML = `
+          <div class="wa-box">
+            <strong>রিপোর্ট রেডি (${esc(invoiceId)}):</strong><br>
+            <p style="margin:6px 0;">${esc(res.messageBody)}</p>
+            <a href="${esc(res.waLink)}" target="_blank" rel="noopener" style="display:inline-block; background:#16a34a; color:#fff; padding:6px 11px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:700;">
+              WhatsApp-এ পাঠান
+            </a>
+          </div>
+        `;
+      }
+      refreshAll(false);
+    } finally {
+      setBtnLoading(btn, false);
+    }
   }
 
-  async function loadBusinessReport(period) {
+  async function loadBusinessReport(period, btn = null) {
     ['today', 'week', 'month', 'all'].forEach(p => {
       const b = document.getElementById('repBtn_' + p);
       if (b) b.classList.toggle('active-filter', p === period);
     });
+    if (btn) setBtnLoading(btn, true, 'লোড হচ্ছে...');
 
-    const rep = await apiPost({ action: 'getBusinessReport', period });
-    if (!rep.success) return;
+    try {
+      const rep = await apiPost({ action: 'getBusinessReport', period });
+      if (!rep.success) return;
 
-    document.getElementById('reportRangeText').textContent = `সময়কাল: ${rep.rangeLabel}`;
+      document.getElementById('reportRangeText').textContent = `সময়কাল: ${rep.rangeLabel}`;
 
-    document.getElementById('adminStats').innerHTML = `
-      <div class="stat-box">
-        <div class="stat-lbl">মোট সিরিয়াল (সম্পন্ন: ${esc(rep.completedAppointments)})</div>
-        <div class="stat-val">${esc(rep.totalAppointments)} জন</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-lbl">ডাক্তার ফি আদায়</div>
-        <div class="stat-val">৳${esc(rep.totalDoctorRevenue)}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-lbl">ল্যাব আদায় (মোট বিল: ৳${esc(rep.labTotal)})</div>
-        <div class="stat-val" style="color:var(--accent);">৳${esc(rep.labPaid)}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-lbl">মোট নগদ আয় / বকেয়া</div>
-        <div class="stat-val" style="color:var(--success);">৳${esc(rep.grandCashCollected)} <span style="font-size:13px; color:var(--danger);">(বকেয়া: ৳${esc(rep.labDue)})</span></div>
-      </div>
-    `;
+      document.getElementById('adminStats').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-lbl">মোট সিরিয়াল (সম্পন্ন: ${esc(rep.completedAppointments)})</div>
+          <div class="stat-val">${esc(rep.totalAppointments)} জন</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">ডাক্তার ফি আদায়</div>
+          <div class="stat-val">৳${esc(rep.totalDoctorRevenue)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">মোট বিল (Payments শিট)</div>
+          <div class="stat-val" style="color:var(--accent);">৳${esc(rep.labTotal)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">মোট নগদ আদায় / বকেয়া</div>
+          <div class="stat-val" style="color:var(--success);">৳${esc(rep.grandCashCollected)} <span style="font-size:13px; color:var(--danger);">(বকেয়া: ৳${esc(rep.labDue)})</span></div>
+        </div>
+      `;
 
-    document.getElementById('doctorReportTable').innerHTML = rep.doctorBreakdown.map(d => `
-      <tr>
-        <td><b>${esc(d.name)}</b></td>
-        <td>${esc(d.specialty)}</td>
-        <td>৳${esc(d.fee)}</td>
-        <td>${esc(d.totalPatients)}</td>
-        <td>${esc(d.completedPatients)}</td>
-        <td>${esc(d.paidPatients)}</td>
-        <td><b>৳${esc(d.feeCollected)}</b></td>
-      </tr>
-    `).join('') || '<tr><td colspan="7">কোনো তথ্য নেই।</td></tr>';
+      document.getElementById('doctorReportTable').innerHTML = rep.doctorBreakdown.map(d => `
+        <tr>
+          <td><b>${esc(d.name)}</b></td>
+          <td>${esc(d.specialty)}</td>
+          <td>৳${esc(d.fee)}</td>
+          <td>${esc(d.totalPatients)}</td>
+          <td>${esc(d.completedPatients)}</td>
+          <td>${esc(d.paidPatients)}</td>
+          <td><b>৳${esc(d.feeCollected)}</b></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">কোনো তথ্য নেই।</td></tr>';
+    } finally {
+      if (btn) setBtnLoading(btn, false);
+    }
   }
 
   function renderAdminLogs() {
@@ -804,16 +1411,26 @@
         <td>${esc(l.Delivery_Status)}</td>
         <td style="display:flex; gap:4px;">
           <a href="${esc(l.WhatsApp_Link)}" target="_blank" rel="noopener" style="background:#16a34a; color:#fff; padding:4px 8px; border-radius:4px; text-decoration:none; font-size:11px; font-weight:700;">WA</a>
-          ${l.Delivery_Status !== 'Sent_Manual' ? `<button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="markLogDone('${esc(l.Log_ID)}')">Sent</button>` : ''}
+          ${l.Delivery_Status !== 'Sent_Manual' ? `<button class="btn-light" style="padding:4px 8px; font-size:11px;" onclick="markLogDone('${esc(l.Log_ID)}',this)">Sent</button>` : ''}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="6">কোনো লগ নেই।</td></tr>';
   }
 
-  async function markLogDone(logId) {
-    await apiPost({ action: 'markNotificationSent', logId });
-    showToast('Sent_Manual সেভ হয়েছে');
-    refreshAll(false);
+  async function markLogDone(logId, btn = null) {
+    setBtnLoading(btn, true, '...');
+    const log = APP_DATA.logs.find(l => String(l.Log_ID) === String(logId));
+    if (log) {
+      log.Delivery_Status = 'Sent_Manual';
+      renderAdminLogs();
+    }
+    try {
+      await apiPost({ action: 'markNotificationSent', logId });
+      showToast('Sent_Manual সেভ হয়েছে');
+      refreshAll(false);
+    } finally {
+      setBtnLoading(btn, false);
+    }
   }
 
   window.onload = () => {
